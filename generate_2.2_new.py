@@ -33,19 +33,24 @@ EXAMPLE_PROMPT = {
     "t2v-A14B": {
         "prompt":
             "Two anthropomorphic cats in comfy boxing gear and bright gloves fight intensely on a spotlighted stage.",
+        "n_prompt": "",
     },
     "i2v-A14B": {
         "prompt":
             "Summer beach vacation style, a white cat wearing sunglasses sits on a surfboard. The fluffy-furred feline gazes directly at the camera with a relaxed expression. Blurred beach scenery forms the background featuring crystal-clear waters, distant green hills, and a blue sky dotted with white clouds. The cat assumes a naturally relaxed posture, as if savoring the sea breeze and warm sunlight. A close-up shot highlights the feline's intricate details and the refreshing atmosphere of the seaside.",
+        "n_prompt":
+            "",
         "image":
             "examples/i2v_input.JPG",
     },
     "ti2v-5B": {
         "prompt":
             "Two anthropomorphic cats in comfy boxing gear and bright gloves fight intensely on a spotlighted stage.",
+        "n_prompt": "",
     },
     "animate-14B": {
         "prompt": "视频中的人在做动作",
+        "n_prompt": "",
         "video": "",
         "pose": "",
         "mask": "",
@@ -53,6 +58,8 @@ EXAMPLE_PROMPT = {
     "s2v-14B": {
         "prompt":
             "Summer beach vacation style, a white cat wearing sunglasses sits on a surfboard. The fluffy-furred feline gazes directly at the camera with a relaxed expression. Blurred beach scenery forms the background featuring crystal-clear waters, distant green hills, and a blue sky dotted with white clouds. The cat assumes a naturally relaxed posture, as if savoring the sea breeze and warm sunlight. A close-up shot highlights the feline's intricate details and the refreshing atmosphere of the seaside.",
+        "n_prompt":
+            "",
         "image":
             "examples/i2v_input.JPG",
         "audio":
@@ -75,6 +82,8 @@ def _validate_args(args):
 
     if args.prompt is None:
         args.prompt = EXAMPLE_PROMPT[args.task]["prompt"]
+    if args.n_prompt is None:
+        args.n_prompt = EXAMPLE_PROMPT[args.task]["n_prompt"]
     if args.image is None and "image" in EXAMPLE_PROMPT[args.task]:
         args.image = EXAMPLE_PROMPT[args.task]["image"]
     if args.audio is None and args.enable_tts is False and "audio" in EXAMPLE_PROMPT[args.task]:
@@ -174,6 +183,11 @@ def _parse_args():
         type=str,
         default=None,
         help="The prompt to generate the video from.")
+    parser.add_argument(
+        "--n_prompt",
+        type=str,
+        default=None,
+        help="The negative prompt to generate the video from.")
     parser.add_argument(
         "--use_prompt_extend",
         action="store_true",
@@ -789,6 +803,7 @@ def generate(args):
                 sample_solver=args.sample_solver,
                 sampling_steps=args.sample_steps,
                 guide_scale=args.sample_guide_scale,
+                n_prompt=args.n_prompt,
                 seed=args.base_seed,
                 offload_model=args.offload_model,
                 )
